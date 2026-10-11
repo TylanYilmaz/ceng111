@@ -190,7 +190,7 @@ E)None of these
 #Question 11
 '''What is the output of the following code segment?'''
 if "sahin">"saydim":
-    print("micheal",end=" ")
+    print("michael",end=" ")
     if [99]>[98,97,96,95]:
         print("jordan",end=" ")
     else:
@@ -206,8 +206,8 @@ else:
 '''
 A)lebron james
 B)lebron james is the goat
-C)micheal jordan 
-D)micheal jordan is the goat
+C)michael jordan 
+D)michael jordan is the goat
 E)None of these
 '''
 #Try to find the boolean values of the unexecuted parts of the code.
@@ -424,7 +424,7 @@ Which one of the following statements is correct?
 
 A)The function will enter an infinite loop for n=-2.
 B)fff(4.7) will return 32.
-C)An iterative implemantion of the same function will have to use the stack abstract data-type.
+C)An iterative implementation of the same function will have to use the stack abstract data-type.
 D)A more efficient recursive version can be implemented to prevent recalculating the same values.
 E)None of these
 '''
@@ -501,9 +501,9 @@ Which one of the following statements is correct?
 
 A)The above algorithm implemented in Python is called the 'Prefix Evaluation Algorithm'.
 B)The code would function the same if we removed the 'if ch!="^" else Push(int(value_left)**int(value_right),S)' part.
-C)Just like mathematics, the expressions in parantheses are evaluated first in Python.
+C)Just like mathematics, the expressions in parentheses are evaluated first in Python.
 D)The code will print '189'.
-E)To get the input expression for the algorithm we have likely used Djkstra's Shunting Yard Algorithm on an infix expression.
+E)To get the input expression for the algorithm we have likely used Dijkstra's Shunting Yard Algorithm on an infix expression.
 '''
 
 #Question 24
@@ -574,7 +574,7 @@ Q19: B)1 2 6 3 7 8 4 5 9 10
 Q20: D)A more efficient recursive version can be implemented to prevent recalculating the same values.
 Q21: REDACTED
 Q22: A)24+234^^1-*2/
-Q23: E)To get the input expression for the algorithm we have likely used Djkstra's Shunting Yard Algorithm on an infix expression.
+Q23: E)To get the input expression for the algorithm we have likely used Dijkstra's Shunting Yard Algorithm on an infix expression.
 Q24: A)mourinho kartal kocaman 198
 Q25: C)2 2 1 
 '''
