@@ -1,1 +1,15 @@
-__pycache__
+# Python-generated files
+__pycache__/
+*.py[cod]
+
+# macOS metadata
+.DS_Store
+
+# LaTeX build files (keep the PDF and .tex source)
+*.aux
+*.log
+*.out
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+*.xdv

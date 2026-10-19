@@ -1,0 +1,1433 @@
+% CENG111 final practice exam; source questions by Taylan Yılmaz (2025).
+% Template: https://github.com/onursehitoglu/ceng-latex
+% Standalone adaptation: embedded style; portable title font; compact grade box.
+% MIT License
+% Copyright (c) 2018 Onur Tolga Şehitoğlu
+% Permission is hereby granted, free of charge, to any person obtaining a copy
+% of this software and associated documentation files (the "Software"), to deal
+% in the Software without restriction, including without limitation the rights
+% to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+% copies of the Software, and to permit persons to whom the Software is
+% furnished to do so, subject to the following conditions:
+% The above copyright notice and this permission notice shall be included in all
+% copies or substantial portions of the Software.
+% THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+% IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+% FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+% AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+% LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+% OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+% SOFTWARE.
+
+\documentclass[10pt,a4paper]{article}
+% cengexam.sty embedded for standalone compilation
+\RequirePackage{fancyhdr}
+\RequirePackage{tikz}
+\usetikzlibrary{positioning}
+
+\definecolor{metulogo}{RGB}{227,24,55}
+\definecolor{metugray}{rgb}{0.44140625, 0.4375, 0.44921875}
+\newcommand*{\metutitle}{\sffamily\bfseries}
+%\newcommand*{\metutitle}{\Large\bf}
+
+%% define metu logo
+\tikzset{pics/metulogo/.style args={#1}{code={
+\path (#1,#1) node (cA) {};
+\path (1.3819660112501051*#1,#1) node (cB) {}; 
+\path [line width=#1/40,draw=white,fill=white] (cA) circle [radius=#1*1.025];
+\path [line width=#1/40,draw=white,fill=white] (cB) circle [radius=#1*1.025];
+\path [line width=#1/40,draw,fill] (cA) circle [radius=#1];
+\path [line width=#1/40,draw,fill=white] (cB) circle [radius=#1];
+\draw [fill] (#1*1.19098300562505238,0.01840665672467956*#1) arc [radius=#1,start angle=-78.9898431656865, end angle=78.9898431656865];
+\draw [fill=white] (#1*1.19098300562505238,1.9815933432753204*#1) arc [radius=#1,start angle=180-78.9898431656865, end angle=180+78.9898431656865];
+}}}
+
+
+\renewcommand{\headrulewidth}{0pt}
+%\renewcommand{\footrule}{\color{metulogo}
+
+\rhead{}
+\chead{}
+\lhead{\begin{tikzpicture}[remember picture,overlay]
+     \draw[fill=headerbgcolor] ([yshift=-5mm] current page.north west) 
+	 node (tl) {}
+	 rectangle ([yshift=-2.5cm] current page.north east) 
+	 node (tr) {};
+   %\node[anchor=north west, xshift=1cm, yshift=-5mm] (mlog) at (tl.west) 
+    % {\includegraphics[height=1cm]{metu-official-logo}};
+    \pic [xshift=1cm, yshift=-17mm] (mlog) at (tl.west) {metulogo={7mm}};
+    \node[anchor=north east,xshift=5mm,rectangle,inner sep=11pt] 
+	[right=of mlogcA] {\color{headertxtcolor}\metutitle\Large METU};
+%	\node[anchor=south east,xshift=-1cm] (cengl) at (tr.north east) {\includegraphics[height=1.2cm]{ceng}};
+%	\node[anchor=east,rectangle,xshift=-4.5cm,inner sep=11pt]  [left of=cengl]
+	\node[anchor=north east,rectangle,yshift=15mm,xshift=-5mm,rectangle, inner sep=11pt] at (tr.east) 
+              {\color{headertxtcolor}\metutitle\Large Department of Computer Engineering};
+\end{tikzpicture}}
+
+\usepackage{array}
+\usepackage{amssymb}
+\addtolength{\evensidemargin}{-2cm}
+\addtolength{\oddsidemargin}{-2cm}
+\addtolength{\textwidth}{4cm}
+\addtolength{\topmargin}{-1cm}
+\addtolength{\textheight}{3cm}
+
+\colorlet{headerbgcolor}{white!90!black}
+\colorlet{headertxtcolor}{black}
+
+%\colorlet{headerbgcolor}{metulogo}
+%\colorlet{headertxtcolor}{white}
+
+\usepackage{comment}
+\usepackage{etoolbox}
+
+\makeatletter
+\def\Hline#1{\noalign{\ifnum0=`}\fi\hrule \@height #1 \futurelet \@tempa\@xhline}
+\def\Cline#1#2{%
+  \omit
+  \@multicnt#1%
+  \advance\@multispan\m@ne
+  \ifnum\@multicnt=\@ne\@firstofone{&\omit}\fi
+  \@multicnt#1%
+  \advance\@multicnt-#1%
+  \advance\@multispan\@ne
+  \leaders\hrule\@height #2\hfill
+  \cr
+  \noalign{\vskip-#2}}
+\makeatother
+\newcommand{\HRule}{\rule{\linewidth}{1pt}}
+\newcolumntype{+}{<{ }@{\vrule width 1pt}>{ }}
+%\newcolumntype{^}{@{\vrule width 1.5pt}}
+%\newcolumntype{*}{@{\hspace{5pt}}}
+%\newcolumntype{P}[1]{>{\bf}p{#1}}
+%\newcolumntype{R}[1]{>{\hfill}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+
+\newcounter{questcount}
+\newcounter{pointscount}
+\newcounter{questsectioncount}[questcount]
+\def\circtxt#1{$_{\mathalpha \bigcirc \mkern-13mu \mathtt #1 \mkern5mu}$}
+\makeatletter
+\newcommand{\question}[1]{\stepcounter{questcount}\def\@currentlabel{\arabic{questcount}}%
+\addtocounter{pointscount}{#1}%
+\noindent {\large\bf QUESTION \thequestcount.}\quad(#1 points) \\[1em] \noindent}
+
+\makeatother
+
+\newcommand{\questsection}{\stepcounter{questsectioncount}
+\noindent {\large\bf \alph{questsectioncount})} }
+
+\newcommand{\qbox}[2]{\fbox{\rule{0pt}{#1} \hspace*{#2}}}
+
+\newcounter{numquestions}
+\newcounter{sumpoints}
+\makeatletter
+\AtEndDocument{\def\sp{ }%
+    \immediate\write\@auxout{\string\expandafter\string\ifx%
+    \string\csname\sp c@numquestions\string\endcsname\string\relax%
+    \string\newcounter{numquestions}%
+    \string\fi%
+    \string\setcounter{numquestions}{\number\value{questcount}}}%
+    \immediate\write\@auxout{\string\expandafter\string\ifx%
+    \string\csname\sp c@sumpoints\string\endcsname\string\relax%
+    \string\newcounter{sumpoints}%
+    \string\fi%
+    \string\setcounter{sumpoints}{\number\value{pointscount}}}%
+    \label{lastpage}
+}
+\makeatother
+
+
+%\def\KEY{}
+
+\ifdef{\KEY}
+{
+% Key mode
+\newcommand{\answerbox}[1]{\framebox{\large\textsf{\textcolor{blue}{#1}}\ }}
+\newcommand{\answeruline}[1]{\underline{\large\textsf{\textcolor{blue}{#1}}\ }}
+\newcommand{\answer}[1]{\textcolor{blue}{#1}}
+\newcommand{\answerfixed}[3]{\begin{minipage}[t][#2]{#1} \color{blue} #3 \end{minipage}}
+\newcommand{\answerfixedbox}[3]{\framebox{\begin{minipage}[t][#2]{#1} \color{blue} #3 \end{minipage}}}
+\newcommand{\checked}{{\Large $\square \mkern-12mu \scriptstyle \textcolor{blue}{\checkmark} \mkern+5mu  $}}
+\newcommand{\unchecked}{{\Large $\square $}\ }
+\newcommand{\both}{{\Large $\square$} $\mkern-30mu \textcolor{blue}{\scriptstyle both} \mkern+5mu  $}
+\renewenvironment{comment}{\color{blue}}{}
+\newsavebox{\lastanswer}
+\newcommand{\truefalse}{\framebox{T} or F}
+\newcommand{\falsetrue}{T or \framebox{F}}
+\newenvironment{answerminip}[2]{\begin{lrbox}{\lastanswer}\color{blue}\begin{minipage}[t][#1][t]{#2}}{\end{minipage}\end{lrbox}\fbox{\usebox{\lastanswer}}}
+}
+{
+% Exam mode
+\newcommand{\answerbox}[1]{\framebox{\large \phantom{#1}\ }}
+\newcommand{\answeruline}[1]{\underline{\large \phantom{#1}\ }}
+\newcommand{\answer}[1]{\phantom{#1}}
+\newcommand{\answerfixed}[3]{\begin{minipage}[t][#2]{#1} \  \end{minipage}}
+\newcommand{\answerfixedbox}[3]{\framebox{\begin{minipage}[t][#2]{#1} \  \end{minipage}}}
+\newcommand{\checked}{{\Large $\square$\ }}
+\newcommand{\unchecked}{{\Large $\square$\ }}
+\newcommand{\both}{{\Large $\square$\ }}
+\newsavebox{\lastanswer}
+\newcommand{\truefalse}{T or F}
+\newcommand{\falsetrue}{T or F}
+\newenvironment{answerminip}[2]{\fbox{\begin{minipage}[t][#1][t]{#2}\ \end{minipage}}\begin{lrbox}{\lastanswer}}{\end{lrbox}}
+}
+
+\newcommand{\forloop}[5][1]%
+{%
+\setcounter{#2}{#3}%
+\ifnumcomp{\value{#2}}{<}{#4}%
+{%
+#5%
+\addtocounter{#2}{#1}%
+\forloop[#1]{#2}{\value{#2}}{#4}{#5}%
+}%
+{%
+}%
+}%
+
+
+\newcommand{\gradebox}[1]{\newcounter{bgcounter}%
+\begin{tabular}{|*{#1}{c|}c|} \hline
+\forloop{bgcounter}{1}{#1 + 1}{\textbf{Q\arabic{bgcounter}} &} 
+		\textbf{Tot}\\ \hline
+\forloop{bgcounter}{1}{#1 + 1}{ &} \rule{0pt}{2em} \\ \hline
+\end{tabular}
+}
+
+
+\newcommand{\preamble}{
+%%%%% GRADEBOX %%%%%%%%%%%%%%%
+\begin{flushright}
+\gradebox{\value{numquestions}}
+\end{flushright}
+%%%%% GRADEBOX %%%%%%%%%%%%%%%
+
+\begin{center} {\Large\bf
+\CourseName \\}
+\Exam\\(\pageref{lastpage} pages,
+24 questions,
+\arabic{sumpoints} points, \Duration)
+\end{center}
+
+\noindent
+{\scriptsize
+\textbf{\large METU Honor Code and Pledge}\\
+
+\noindent\textbf{METU Honor Code:} The members of the METU community are reliable,
+responsible and Honorable people who embrace only the success and recognition they
+ deserve, and act with integrity in their use, evaluation and presentation of facts
+, data and documents. \\
+
+\noindent\textit{I have read and understood the implications of the METU Honor Code. To be precise, I understand that this is a \textbf{closed} notes exam, and I am forbidden to access any other source of information other than provided within the exam. I will TURN OFF all my electronic equipment (phones, smart watches, etc.) and put it off the table along with other notes and materials that I may have with me. I understand that leaving electronic devices on during the exam is strictly forbidden. I understand and accept to obey all the rules announced by the course staff, and that failure to obey these will result in disciplinary action.}\\
+}
+
+\noindent
+\textbf{Name:}
+\underline{\hspace*{15em}}\hfill
+\textbf{No:}
+\underline{\hspace*{5em}}\hfill
+\textbf{Signature:}
+\underline{\hspace*{5em}}\\
+}
+
+%\newcommand{\closing}{
+%\label{thelastpage}
+%\makeatletter
+%\def\@currentlabel{\arabic{pointscount}}
+%\makeatother
+%\label{thelastpointcount}
+%}
+
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage[a4paper,left=16mm,right=16mm,top=32mm,bottom=18mm,headheight=15pt,footskip=9mm]{geometry}
+\usepackage{hyperref}
+\hypersetup{hidelinks,pdftitle={CENG111 Final Examination - Practice},pdfauthor={Taylan Yılmaz},pdfsubject={24 Python practice questions}}
+\newcommand{\CourseName}{CENG111 -- Introduction to Computer Engineering}
+\newcommand{\Exam}{Final Examination -- Practice}
+\newcommand{\Duration}{120 minutes}
+\renewcommand{\gradebox}[1]{\begin{tabular}{|c|c|}\hline
+\textbf{Score} & \textbf{Maximum}\\\hline
+\rule{0pt}{5mm}\hspace{18mm} & 100\\\hline\end{tabular}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\lstdefinestyle{pythonexam}{language=Python,basicstyle=\fontsize{9}{10.4}\selectfont\ttfamily,
+ keywordstyle=\bfseries,identifierstyle=,stringstyle=,commentstyle=\itshape,
+ showstringspaces=false,keepspaces=true,columns=fullflexible,upquote=true,
+ breaklines=true,breakatwhitespace=false,breakindent=12pt,
+ frame=l,framerule=.4pt,rulecolor=\color{black!25},xleftmargin=6pt,
+ aboveskip=5pt,belowskip=5pt,tabsize=4}
+\lstset{style=pythonexam}
+\lstdefinestyle{option}{language={},basicstyle=\fontsize{8.5}{10}\selectfont\ttfamily,
+ frame=none,xleftmargin=0pt,aboveskip=0pt,belowskip=0pt,breakindent=8pt,breakatwhitespace=true}
+\newcommand{\examquestion}[2]{\setcounter{questcount}{\numexpr#1-1\relax}\question{#2}\vspace{-5pt}}
+\newcommand{\workarea}{\vfill}
+\begin{document}
+\pagestyle{fancy}
+\cfoot{}
+\rfoot{\footnotesize\thepage\ / \pageref{lastpage}}
+\lfoot{\footnotesize CENG111\quad Final Examination -- Practice}
+\preamble
+\par\vspace{4mm}
+\textbf{Instructions}
+\begin{itemize}[leftmargin=1.4em,itemsep=3pt,topsep=3pt]
+\item Answer all 24 questions.
+\item Questions 21 and 22 are worth 6 points each. Every other question is worth 4 points. The maximum score is 100 points. Each incorrect answer receives $-1$ point; blank answers receive 0 points.
+\item Select exactly one option per question.
+\item Use \textbf{Python 3}. Each code segment runs independently as one complete script in a fresh environment.
+\item Ignore trailing spaces and final newlines when comparing outputs. Wrapped answer choices continue on the next printed line; wrapping does not add output characters.
+\item Record answers in the table below. Use the question pages for working. No calculators, computers, notes, or other electronic devices are permitted.
+\end{itemize}
+\vspace{2mm}
+\textbf{Answer sheet}\hfill\textit{Write one letter per question: A, B, C, D, or E.}
+\begin{center}
+\renewcommand{\arraystretch}{1.7}
+\begin{tabular}{|c|p{16mm}|c|p{16mm}|c|p{16mm}|c|p{16mm}|}\hline
+\textbf{Q} & \textbf{Answer} & \textbf{Q} & \textbf{Answer} & \textbf{Q} & \textbf{Answer} & \textbf{Q} & \textbf{Answer}\\\hline
+1&&7&&13&&19&\\\hline
+2&&8&&14&&20&\\\hline
+3&&9&&15&&21&\\\hline
+4&&10&&16&&22&\\\hline
+5&&11&&17&&23&\\\hline
+6&&12&&18&&24&\\\hline
+\end{tabular}
+\end{center}
+\vfill
+
+
+\newpage
+
+\begin{minipage}{\linewidth}
+
+\examquestion{1}{4}
+
+What is the output of the following code segment?
+\begin{lstlisting}
+def taylor(lst):
+    lst.append("west")
+    lst=["anti","hero"]
+    return lst
+my_list=["kanye"]
+
+print(my_list,end="/") 
+print(taylor(my_list),end="/") 
+print(my_list)
+\end{lstlisting}
+
+\begin{enumerate}[label=\textbf{\Alph*)},leftmargin=2em,itemsep=2pt,parsep=0pt,topsep=3pt]
+
+\item \begin{lstlisting}[style=option]
+['kanye', 'west']/['anti', 'hero']/['kanye', 'west']
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+['kanye']/['anti', 'hero']/['kanye', 'west']
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+['kanye']/['anti', 'hero']/['anti', 'hero']
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+['kanye']/['kanye', 'west']/['kanye', 'west']
+\end{lstlisting}
+
+\item None of these
+
+\end{enumerate}
+\end{minipage}\
+
+\vspace{6mm}
+
+\begin{minipage}{\linewidth}
+
+\examquestion{2}{4}
+
+What is the output of the following code segment?
+\begin{lstlisting}
+def swift(lst):
+    lst.append("west")
+    lst=["anti","hero"]
+    return lst
+her_list=["kanye"]
+
+print(her_list,swift(her_list))
+\end{lstlisting}
+
+\begin{enumerate}[label=\textbf{\Alph*)},leftmargin=2em,itemsep=2pt,parsep=0pt,topsep=3pt]
+
+\item \begin{lstlisting}[style=option]
+['kanye', 'west'] ['anti', 'hero']
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+['kanye'] ['anti', 'hero']
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+['kanye'] ['anti', 'hero', 'west']
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+['anti', 'hero'] ['anti', 'hero']
+\end{lstlisting}
+
+\item None of these
+
+\end{enumerate}
+\end{minipage}\
+
+\vspace{6mm}
+
+\begin{minipage}{\linewidth}
+
+\examquestion{3}{4}
+
+What is the output of the following code segment?
+\begin{lstlisting}
+def f(L):
+    L[:]=2*L
+    L[0][:]=L[1]
+    return L
+
+X=[[1,2,3],[4,5],[6,7]]
+print(f(X))
+\end{lstlisting}
+
+\begin{enumerate}[label=\textbf{\Alph*)},leftmargin=2em,itemsep=2pt,parsep=0pt,topsep=3pt]
+
+\item \begin{lstlisting}[style=option]
+[[1, 2, 3], [4, 5],[6, 7], [1, 2, 3], [4, 5], [6, 7]]
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+[[4, 5], [4, 5], [6, 7]]
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+[[4, 5], [4, 5], [6, 7], [4, 5], [4, 5], [6, 7]]
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+[[4, 5], [4, 5], [6, 7], [1, 2, 3], [4, 5], [6, 7]]
+\end{lstlisting}
+
+\item None of these
+
+\end{enumerate}
+\end{minipage}\
+
+\workarea
+
+\newpage
+
+\begin{minipage}{\linewidth}
+
+\examquestion{4}{4}
+
+What is the output of the following code segment?
+\begin{lstlisting}
+def createNode(datum,left=[],right=[]):
+    return [datum,left,right]
+
+x=createNode(5)
+y=createNode(6)
+x[1].append(8)
+print(x,"-",y)
+\end{lstlisting}
+
+\begin{enumerate}[label=\textbf{\Alph*)},leftmargin=2em,itemsep=2pt,parsep=0pt,topsep=3pt]
+
+\item \begin{lstlisting}[style=option]
+[5, [8], []] - [6, [], []]
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+[5, [8], [8]] - [6, [], []]
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+[5, [8], [8]] - [6, [8], [8]]
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+[5, [8], []] - [6, [8], []]
+\end{lstlisting}
+
+\item None of these
+
+\end{enumerate}
+\end{minipage}\
+
+\vspace{6mm}
+
+\begin{minipage}{\linewidth}
+
+\examquestion{5}{4}
+
+What is the output of the following code segment?
+\begin{lstlisting}
+def g(L):
+    if not L:
+        return []
+    if type(L[0])!=list:
+        return g(L[1:]) if L[0] in g(L[1:]) else [L[0]]+g(L[1:])
+    else:
+        return g(L[0]+L[1:])
+
+L = [
+    "yasin",
+    1,
+    [True, False],
+    2,
+    [
+        19,
+        [2],
+        "taylan",
+        [
+            42,
+            [[4, 4, 5, "yasin", 999]],
+            2,
+        ],
+        3,
+    ],
+    4,
+    False,
+]
+print(g(L))
+\end{lstlisting}
+
+\begin{enumerate}[label=\textbf{\Alph*)},leftmargin=2em,itemsep=2pt,parsep=0pt,topsep=3pt]
+
+\item \begin{lstlisting}[style=option]
+['yasin', 1, True, False, 2, 19, 'taylan', 42, 4, 5, 999, 3]
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+[1, True, 19, 'taylan', 42, 5, 'yasin', 999, 2, 3, 4, False]
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+['yasin', 1, False, 2, 19, 'taylan', 42, 4, 5, 999, 3]
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+[True, 19, 'taylan', 42, 5, 'yasin', 999, 2, 3, 4, False]
+\end{lstlisting}
+
+\item Index Error
+
+\end{enumerate}
+\end{minipage}\
+
+\workarea
+
+\newpage
+
+\begin{minipage}{\linewidth}
+
+\examquestion{6}{4}
+
+What is the output of the following code segment?
+\begin{lstlisting}
+def A(m,n):
+    if m==0:
+        return n+1
+    if m>0 and n==0:
+        return A(m-1,1)
+    if m>0 and n>0:
+        return A(m-1,A(m,n-1))
+    
+print(A(2,1))
+\end{lstlisting}
+
+\begin{enumerate}[label=\textbf{\Alph*)},leftmargin=2em,itemsep=2pt,parsep=0pt,topsep=3pt]
+
+\item \begin{lstlisting}[style=option]
+8
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+7
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+6
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+5
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+4
+\end{lstlisting}
+
+\end{enumerate}
+\end{minipage}\
+
+\vspace{6mm}
+
+\begin{minipage}{\linewidth}
+
+\examquestion{7}{4}
+
+What is the output of the following code segment?
+\begin{lstlisting}
+a=[1,2,3,4]
+b=a 
+a[0]=b
+print(a[0][2],a)
+\end{lstlisting}
+
+\begin{enumerate}[label=\textbf{\Alph*)},leftmargin=2em,itemsep=2pt,parsep=0pt,topsep=3pt]
+
+\item \begin{lstlisting}[style=option]
+2 [b, 2, 3, 4]
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+3 [b, 2, 3, 4]
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+3 [[...], 2, 3, 4]
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+3 [[1, 2, 3, 4], 2, 3, 4]
+\end{lstlisting}
+
+\item Error
+
+\end{enumerate}
+\end{minipage}\
+
+\vspace{6mm}
+
+\begin{minipage}{\linewidth}
+
+\examquestion{8}{4}
+
+What is the output of the following code segment?
+\begin{lstlisting}
+def m(n1,n2):
+    for i in range(0,min(n1,n2)):
+        j=min(n1,n2)-i
+        if n1%j==n2%j==0:
+            return j
+        
+print(m(192,72))
+\end{lstlisting}
+
+\begin{enumerate}[label=\textbf{\Alph*)},leftmargin=2em,itemsep=2pt,parsep=0pt,topsep=3pt]
+
+\item \begin{lstlisting}[style=option]
+72
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+24
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+12
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+1
+\end{lstlisting}
+
+\item None of these
+
+\end{enumerate}
+\end{minipage}\
+
+\workarea
+
+\newpage
+
+\begin{minipage}{\linewidth}
+
+\examquestion{9}{4}
+
+What is the output of the following code segment?
+\begin{lstlisting}
+k=list("kassandrrra")
+for i in range(0,len(k)-1):
+    if k[i]==k[i+1]:
+        for j in range(i,len(k)-1):
+            k[j]=k[j+1]
+
+print(str(k))
+\end{lstlisting}
+
+\begin{enumerate}[label=\textbf{\Alph*)},leftmargin=2em,itemsep=2pt,parsep=0pt,topsep=3pt]
+
+\item \begin{lstlisting}[style=option]
+kasandrraaa
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+['k', 'a', 's', 'a', 'n', 'd', 'r', 'r', 'a', 'a', 'a']
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+kasandraaaa
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+['k', 'a', 's', 'a', 'n', 'd', 'r', 'a', 'a', 'a', 'a']
+\end{lstlisting}
+
+\item None of these
+
+\end{enumerate}
+\end{minipage}\
+
+\vspace{6mm}
+
+\begin{minipage}{\linewidth}
+
+\examquestion{10}{4}
+
+What happens when the function call below is evaluated?
+\begin{lstlisting}
+def datum(tree): return tree[0]
+def left(tree): return tree[1]
+def right(tree): return tree[2]
+def isleaf(tree): return left(tree)==right(tree)==[]
+
+def monkey_jump(tree):
+    if isleaf(tree):
+        return datum(tree)
+    else:
+        return monkey_jump(right(tree))
+\end{lstlisting}
+
+\begin{lstlisting}
+monkey_jump(
+    [1,[8,[],[9,[],[]]],
+       [2,[3,[],[]],[4,[],[5,[7,[],[]],[]]]]])
+\end{lstlisting}
+
+\begin{enumerate}[label=\textbf{\Alph*)},leftmargin=2em,itemsep=2pt,parsep=0pt,topsep=3pt]
+
+\item \begin{lstlisting}[style=option]
+1
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+2
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+7
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+9
+\end{lstlisting}
+
+\item None of these
+
+\end{enumerate}
+\end{minipage}\
+
+\workarea
+
+\newpage
+
+\begin{minipage}{\linewidth}
+
+\examquestion{11}{4}
+
+What is the output of the following code segment?
+\begin{lstlisting}
+if "sahin">"saydim":
+    print("michael",end=" ")
+    if [99]>[98,97,96,95]:
+        print("jordan",end=" ")
+    else:
+        print("poole",end=" ") if True>0.3 else "kuzma"
+elif not None and "ekici"<"kayra" or 18//0:
+    print("lebron",end=" ")
+    if "Taylan"< "t" and -3==int(-3.8):
+        print("james",end=" ")
+    elif False==[]:
+        print("harden",end=" ")
+else:
+    print("is the goat",end=" ")
+\end{lstlisting}
+
+\begin{enumerate}[label=\textbf{\Alph*)},leftmargin=2em,itemsep=2pt,parsep=0pt,topsep=3pt]
+
+\item \begin{lstlisting}[style=option]
+lebron james
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+lebron james is the goat
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+michael jordan
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+michael jordan is the goat
+\end{lstlisting}
+
+\item None of these
+
+\end{enumerate}
+\end{minipage}\
+
+\vspace{6mm}
+
+\begin{minipage}{\linewidth}
+
+\examquestion{12}{4}
+
+What is the output of the following code segment?
+\begin{lstlisting}
+a=4
+b=6
+c=25
+
+def zapdos(a,b):
+    def articuno(b,c):
+        b=10
+        print(b,c,end=" ")
+        def moltres(c,d):
+            c+=4
+            print(b,c,end=" ")
+        moltres(b,c)
+    articuno(b,c)
+
+def lugia(a,b):
+    print(a,b,end=" ")
+    zapdos(a,b)
+    print(b,a)
+
+lugia(a+b,b)
+\end{lstlisting}
+
+\begin{enumerate}[label=\textbf{\Alph*)},leftmargin=2em,itemsep=2pt,parsep=0pt,topsep=3pt]
+
+\item \begin{lstlisting}[style=option]
+10 6 10 25 10 14 10 6
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+10 6 10 25 10 14 6 10
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+10 6 10 6 10 29 10 6
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+4 6 6 6 10 29 10 6
+\end{lstlisting}
+
+\item None of these
+
+\end{enumerate}
+\end{minipage}\
+
+\workarea
+
+\newpage
+
+\begin{minipage}{\linewidth}
+
+\examquestion{13}{4}
+
+What is the output of the following code segment?
+\begin{lstlisting}
+def travis(x):
+    print("scott",end=" ")
+    return 6*x
+
+def future(y):
+    print("pluto",end=" ")
+    return y%20
+
+def young(z):
+    print("thug",end=" ")
+    return z**2
+
+print(travis(young(future(23))))
+\end{lstlisting}
+
+\begin{enumerate}[label=\textbf{\Alph*)},leftmargin=2em,itemsep=2pt,parsep=0pt,topsep=3pt]
+
+\item \begin{lstlisting}[style=option]
+pluto thug scott 54
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+scott thug pluto 54
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+54 pluto thug scott
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+54 scott thug pluto
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+pluto 54 thug scott
+\end{lstlisting}
+
+\end{enumerate}
+\end{minipage}\
+
+\vspace{6mm}
+
+\begin{minipage}{\linewidth}
+
+\examquestion{14}{4}
+
+What is the output of the following code segment?
+\begin{lstlisting}
+def check(n):
+    if n==1:
+        return 1
+    elif n==0:
+        return 0
+    else:
+        return check(n-2)
+
+print(map(check,[1,2,22,56,71,94,0,305]))
+\end{lstlisting}
+
+\begin{enumerate}[label=\textbf{\Alph*)},leftmargin=2em,itemsep=2pt,parsep=0pt,topsep=3pt]
+
+\item \begin{lstlisting}[style=option]
+[1, 0, 0, 0, 1, 0, 0, 1]
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+[0, 1, 1, 1, 0, 1, 1, 0]
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+[False, True, True, True, False, True, True, False]
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+[True, False, False, False, True, False, False, True]
+\end{lstlisting}
+
+\item None of these
+
+\end{enumerate}
+\end{minipage}\
+
+\workarea
+
+\newpage
+
+\begin{minipage}{\linewidth}
+
+\examquestion{15}{4}
+
+What is the output of the following code segment?
+\begin{lstlisting}
+C=[[0]*2]*3
+for i in range(len(C)):
+    for j in range(len(C[0])):
+        C[i][j]=(i+1)*(j+1)
+
+print(C)
+\end{lstlisting}
+
+\begin{enumerate}[label=\textbf{\Alph*)},leftmargin=2em,itemsep=2pt,parsep=0pt,topsep=3pt]
+
+\item \begin{lstlisting}[style=option]
+[[1, 0], [1, 0], [1, 0]]
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+[[2, 4], [3, 4], [3, 6]]
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+[[1, 2], [2, 4], [3, 6]]
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+[[3, 6], [3, 6], [3, 6]]
+\end{lstlisting}
+
+\item None of these
+
+\end{enumerate}
+\end{minipage}\
+
+\vspace{6mm}
+
+\begin{minipage}{\linewidth}
+
+\examquestion{16}{4}
+
+What is the output of the following code segment?
+\begin{lstlisting}
+a=["kratos","atreus",["freya","odin","baldur"]]
+b=a[:]
+a[2].append("heimdal")
+a.append("jormungandr")
+a[1]="loki"
+
+print(a,end=" - ") 
+print(b)
+\end{lstlisting}
+
+\begin{enumerate}[label=\textbf{\Alph*)},leftmargin=2em,itemsep=2pt,parsep=0pt,topsep=3pt]
+
+\item \begin{lstlisting}[style=option]
+['kratos', 'loki', ['freya', 'odin', 'baldur', 'heimdal'], 'jormungandr'] - ['kratos', 'loki', ['freya', 'odin', 'baldur', 'heimdal']]
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+['kratos', 'loki', ['freya', 'odin', 'baldur', 'heimdal'], 'jormungandr'] - ['kratos', 'atreus', ['freya', 'odin', 'baldur']]
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+['kratos', 'loki', ['freya', 'odin', 'baldur', 'heimdal'], 'jormungandr'] - ['kratos', 'atreus', ['freya', 'odin', 'baldur', 'heimdal']]
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+['kratos', 'loki', ['freya', 'odin', 'baldur', 'heimdal'], 'jormungandr'] - ['kratos', 'loki', ['freya', 'odin', 'baldur', 'heimdal'], 'jormungandr']
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+['kratos', 'loki', ['freya', 'odin', 'baldur', 'heimdal', 'jormungandr'] - ['kratos', 'loki', ['freya', 'odin', 'baldur'], 'jormungandr']
+\end{lstlisting}
+
+\end{enumerate}
+\end{minipage}\
+
+\workarea
+
+\newpage
+
+\begin{minipage}{\linewidth}
+
+\examquestion{17}{4}
+
+What is the output of the following code segment?
+\begin{lstlisting}
+nums=[1,2.3,4,5.6,7.8,9.0,10,11.1,111]
+for i in nums:
+    if type(i)==float:
+        nums.remove(i)
+else:
+    print(nums)
+\end{lstlisting}
+
+\begin{enumerate}[label=\textbf{\Alph*)},leftmargin=2em,itemsep=2pt,parsep=0pt,topsep=3pt]
+
+\item \begin{lstlisting}[style=option]
+[1, 4, 10, 111]
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+[1, 4, 7.8, 10, 111]
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+[1, 4, 9, 10, 111]
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+[2.3, 5.6, 7.8, 9.0, 11.1]
+\end{lstlisting}
+
+\item None of these
+
+\end{enumerate}
+\end{minipage}\
+
+\vspace{6mm}
+
+\begin{minipage}{\linewidth}
+
+\examquestion{18}{4}
+
+What is the output of the following code segment?
+
+For this question, assume repeated occurrences of the same integer or string literal refer to the same object.
+\begin{lstlisting}
+p,r=13,"geralt"
+q,s=13,"geralt"
+l1,l2=[1,2,3],[1,2,3]
+if id(p)==id(q):
+    print("ciri",end=" ")
+    if not id(l1)==id(l2) and id(r)==id(s):
+        print("yennefer",end=" ")
+        l1=l2
+elif l1[0]==l2[0]:
+    print("dandelion",end=" ")
+    w=10/0
+else:
+    l1=l2+[999] 
+if id(l1)==id(l2):
+    print("regis",end=" ")
+    l1=l2[:]
+else:
+    print("detlaff",end=" ")
+print("henrietta",end=" ") if id(l1)==id(l2) else print("renfri",end=" ")
+print("foltest") if id(l1[2])==id(l2[2]) else print("radovid")
+\end{lstlisting}
+
+\begin{enumerate}[label=\textbf{\Alph*)},leftmargin=2em,itemsep=2pt,parsep=0pt,topsep=3pt]
+
+\item \begin{lstlisting}[style=option]
+ciri yennefer regis renfri foltest
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+ciri detlaff henrietta foltest
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+ciri detlaff henrietta radovid
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+dandelion regis henrietta foltest
+\end{lstlisting}
+
+\item None of these
+
+\end{enumerate}
+\end{minipage}\
+
+\workarea
+
+\newpage
+
+\begin{minipage}{\linewidth}
+
+\examquestion{19}{4}
+
+What is the output of the following code segment?
+\begin{lstlisting}
+def datum(tree): return tree[0]
+def left(tree): return tree[1]
+def right(tree): return tree[2]
+def CreateQueue(): return []
+def Enqueue(item, Queue): Queue.append(item)
+def Dequeue(Queue): return Queue.pop(0)
+def Front(Queue): return Queue[0]
+def IsEmptyQueue(Queue): return Queue == []
+
+def search_for_apple(T):
+    Q=CreateQueue()
+    Enqueue(T,Q)
+    while not IsEmptyQueue(Q):
+        if left(Front(Q)):
+            Enqueue(left(Front(Q)),Q)
+        if right(Front(Q)):
+            Enqueue(right(Front(Q)),Q)
+        print(datum(Dequeue(Q)),end=" ") 
+
+search_for_apple(
+    [1,[2,[],[3,[4,[],[]],[5,[],[]]]],
+       [6,[7,[],[]],[8,[],[9,[10,[],[]],[]]]]])
+\end{lstlisting}
+
+\begin{center}
+\begin{tikzpicture}[scale=.6,every node/.style={circle,draw,inner sep=2pt,font=\small}]
+\node (a) at (0,0) {1}; \node (b) at (-3,-1) {2}; \node (c) at (3,-1) {6};
+\node (d) at (-2,-2) {3}; \node (e) at (2,-2) {7}; \node (f) at (4,-2) {8};
+\node (g) at (-3,-3) {4}; \node (h) at (-1,-3) {5}; \node (i) at (5,-3) {9};
+\node (j) at (4,-4) {10};
+\draw (a)--(b) (a)--(c) (b)--(d) (c)--(e) (c)--(f) (d)--(g) (d)--(h) (f)--(i) (i)--(j);
+\end{tikzpicture}\end{center}
+
+\begin{enumerate}[label=\textbf{\Alph*)},leftmargin=2em,itemsep=2pt,parsep=0pt,topsep=3pt]
+
+\item \begin{lstlisting}[style=option]
+1 2 3 4 5 6 7 8 9 10
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+1 2 6 3 7 8 4 5 9 10
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+1 6 2 8 7 3 9 5 4 10
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+1 6 8 9 10 7 2 3 5 4
+\end{lstlisting}
+
+\item None of these
+
+\end{enumerate}
+\end{minipage}\
+
+\vspace{6mm}
+
+\begin{minipage}{\linewidth}
+
+\examquestion{20}{4}
+
+Which one of the following statements is correct?
+\begin{lstlisting}
+def fff(n):
+    if n<=1:
+        return 2
+    else:
+        return fff(n-1)*fff(n-2)
+\end{lstlisting}
+
+\begin{enumerate}[label=\textbf{\Alph*)},leftmargin=2em,itemsep=2pt,parsep=0pt,topsep=3pt]
+
+\item The function will enter an infinite loop for n=-2.
+
+\item fff(4.7) will return 32.
+
+\item An iterative implementation of the same function will have to use the stack abstract data-type.
+
+\item A more efficient recursive version can be implemented to prevent recalculating the same values.
+
+\item None of these
+
+\end{enumerate}
+\end{minipage}\
+
+\workarea
+
+\newpage
+
+\begin{minipage}{\linewidth}
+
+\examquestion{21}{6}
+
+What is the output of the following code segment?
+\begin{lstlisting}
+def CreateStack(): return []
+def Push(item, Stack): Stack.append(item)
+def Pop(Stack): return Stack.pop()
+def Top(Stack): return Stack[-1]
+def IsEmptyStack(Stack): return Stack == []
+def PA(op):
+    '''Precedence and Associativity'''
+    if op in ('+','-'):
+        return (0,"left")
+    if op in ('*','/'):
+        return (1,"left")
+    if op=="^":
+        return (2,"right")
+    
+expr="((2+4)*(2^3^4-1))/2"
+expr=list(expr)
+S=CreateStack()
+R=[]
+for ch in expr:
+    if ch.isdigit():
+        R.append(ch)
+    elif ch in "+-*/^":
+        while (not IsEmptyStack(S) and Top(S) in "+-*/^" and 
+               ((PA(ch)[1] == "left" and PA(ch)[0] <= PA(Top(S))[0]) or 
+                (PA(ch)[1] == "right" and PA(ch)[0] < PA(Top(S))[0]))):
+            R.append(Pop(S))
+        Push(ch, S)
+    if ch=="(":
+        Push(ch,S)
+    if ch==")":
+        while Top(S)!="(":
+            R.append(Pop(S))
+        Pop(S)
+else:
+    while not IsEmptyStack(S):
+        R.append(Pop(S))
+print("".join(R))
+\end{lstlisting}
+
+\begin{enumerate}[label=\textbf{\Alph*)},leftmargin=2em,itemsep=2pt,parsep=0pt,topsep=3pt]
+
+\item \begin{lstlisting}[style=option]
+24+234^^1-*2/
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+24+23^4^1-*2/
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+24+23^34^*-2/
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+24+234^1-^*2/
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+24+234^^1*-2/
+\end{lstlisting}
+
+\end{enumerate}
+\end{minipage}\
+
+\workarea
+
+\newpage
+
+\begin{minipage}{\linewidth}
+
+\examquestion{22}{6}
+
+Which one of the following statements is correct?
+\begin{lstlisting}
+def CreateStack(): return []
+def Push(item, Stack): Stack.append(item)
+def Pop(Stack): return Stack.pop()
+def Top(Stack): return Stack[-1]
+def IsEmptyStack(Stack): return Stack == []
+
+expr="24+223^^1-*2/"
+S=CreateStack()
+for ch in expr:
+    if ch.isdigit():
+        Push(ch,S)
+    else:
+        value_right=Pop(S)
+        value_left=Pop(S)
+        Push(eval(str(value_left)+ch+str(value_right)),S) if ch!="^" else \
+            Push(int(value_left)**int(value_right),S)
+else:
+    print(Top(S))
+\end{lstlisting}
+
+\begin{enumerate}[label=\textbf{\Alph*)},leftmargin=2em,itemsep=2pt,parsep=0pt,topsep=3pt]
+
+\item The above algorithm implemented in Python is called the 'Prefix Evaluation Algorithm'.
+
+\item The code would function the same if we removed the 'if ch!="\textasciicircum{}" else Push(int(value\_left)**int(value\_right),S)' part.
+
+\item The algorithm processes parentheses first, then evaluates the remaining operators.
+
+\item The code will print '189'.
+
+\item To get the input expression for the algorithm we have likely used Dijkstra's Shunting Yard Algorithm on an infix expression.
+
+\end{enumerate}
+\end{minipage}\
+
+\workarea
+
+\newpage
+
+\begin{minipage}{\linewidth}
+
+\examquestion{23}{4}
+
+What is the output of the following code segment?
+\begin{lstlisting}
+def ismail(x):
+    print("kartal",end=" ")
+    return 5*x
+
+def jose(x):
+    print("mourinho",end=" ")
+    return x**2
+
+def aykut(x):
+    print("kocaman",end=" ")
+    return x//2
+
+print(jose(3)*(ismail(4)+aykut(5)))
+\end{lstlisting}
+
+\begin{enumerate}[label=\textbf{\Alph*)},leftmargin=2em,itemsep=2pt,parsep=0pt,topsep=3pt]
+
+\item \begin{lstlisting}[style=option]
+mourinho kartal kocaman 198
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+kartal kocaman mourinho 198
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+mourinho kartal kocaman 202.5
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+kartal kocaman mourinho 202.5
+\end{lstlisting}
+
+\item None of these
+
+\end{enumerate}
+\end{minipage}\
+
+\vspace{6mm}
+
+\begin{minipage}{\linewidth}
+
+\examquestion{24}{4}
+
+What is the output of the following code segment?
+\begin{lstlisting}
+k=0
+for i in range(4):
+    if i==k+1:
+        break
+    for j in range(3):
+        if i==j:
+            continue
+        for k in range(0,2):
+            if j==k:
+                break
+print(i,j,k)
+\end{lstlisting}
+
+\begin{enumerate}[label=\textbf{\Alph*)},leftmargin=2em,itemsep=2pt,parsep=0pt,topsep=3pt]
+
+\item \begin{lstlisting}[style=option]
+4 3 2
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+3 2 1
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+2 2 1
+\end{lstlisting}
+
+\item \begin{lstlisting}[style=option]
+1 0 0
+\end{lstlisting}
+
+\item None of these
+
+\end{enumerate}
+\end{minipage}\
+
+\workarea
+
+\begin{center}
+{\footnotesize Practice paper based on questions by Taylan Y\i{}lmaz (2025).\\
+Special thanks to Yasin Ayd\i n and Erdem Sayd\i m.\\
+Exam layout adapted from Onur Tolga \c{S}ehito\u{g}lu's \texttt{ceng-latex} template.}
+\end{center}
+
+\begin{center}\textbf{End of paper}\end{center}
+\end{document}
